@@ -1,0 +1,26 @@
+{
+  "name": "hatua-ai",
+  "version": "0.3.0",
+  "description": "Open-source, offline-first AI for early detection of motor delay and contracture risk in children, built for community health promoters.",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/screening.test.mjs",
+    "start": "npx --yes serve -l 8080 ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MrLarry22/hatua-ai.git"
+  },
+  "keywords": [
+    "unicef",
+    "digital-public-good",
+    "child-health",
+    "pose-estimation",
+    "mediapipe",
+    "fhir",
+    "offline-first",
+    "kenya",
+    "disability"
+  ]
+}

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HatuaAI — County Real-Time Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:#f6f7f4;color:#1b1b1b}
+    header{background:#0b6e4f;color:#fff;padding:14px 20px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}
+    main{max-width:1100px;margin:0 auto;padding:20px}
+    .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+    .kpi{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001}.kpi b{display:block;font-size:2rem}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:16px;margin-top:16px}
+    .panel{background:#fff;border-radius:14px;padding:16px;box-shadow:0 2px 10px #0001}
+    table{width:100%;border-collapse:collapse;font-size:.9rem}td,th{padding:6px;border-bottom:1px solid #eee;text-align:left}
+    .RED{color:#d62828;font-weight:700}.AMBER{color:#a85d00;font-weight:700}.GREEN{color:#08a045;font-weight:700}
+    button{padding:8px 12px;border-radius:10px;border:0;cursor:pointer;background:#e8f3ee;color:#0b6e4f}
+    .banner{background:#fff3cd;border:1px solid #f4a259;padding:8px 12px;border-radius:10px;margin-bottom:12px;display:none}
+  </style>
+</head>
+<body>
+<header><div><b>HatuaAI</b> · County child-development dashboard</div>
+  <div><button id="demo">Load synthetic demo data</button> <button id="exp">Export CSV</button> <a href="../app/index.html" style="color:#fff">← Screening app</a></div></header>
+<main>
+  <div id="banner" class="banner">Showing SYNTHETIC demo data for illustration only — not real children.</div>
+  <section class="kpis">
+    <div class="kpi">Children screened<b id="k1">0</b></div>
+    <div class="kpi">RED – refer<b id="k2" class="RED">0</b></div>
+    <div class="kpi">AMBER – monitor<b id="k3" class="AMBER">0</b></div>
+    <div class="kpi">Median age (months)<b id="k4">–</b></div>
+    <div class="kpi">Active CHPs<b id="k5">0</b></div>
+  </section>
+  <section class="grid">
+    <div class="panel"><h3>Triage outcome</h3><canvas id="c1"></canvas></div>
+    <div class="panel"><h3>Referrals by Community Health Unit</h3><canvas id="c2"></canvas></div>
+    <div class="panel"><h3>Screenings per week</h3><canvas id="c3"></canvas></div>
+    <div class="panel"><h3>Most common findings</h3><table id="t1"></table></div>
+  </section>
+  <section class="panel" style="margin-top:16px"><h3>Referral follow-up list</h3><table id="t2"></table></section>
+</main>
+<script type="module" src="dashboard.js"></script>
+</body>
+</html>

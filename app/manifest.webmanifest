@@ -1,0 +1,10 @@
+{
+  "name": "HatuaAI — Early Motor Screening",
+  "short_name": "HatuaAI",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f7f4",
+  "theme_color": "#0b6e4f",
+  "description": "Open-source, offline-first AI that helps community health promoters detect early motor delay and contracture risk in children.",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

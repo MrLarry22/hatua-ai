@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>HatuaAI — Early Motor Screening for Children</title>
+  <meta name="theme-color" content="#0b6e4f" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">◆</span> Hatua<b>AI</b></div>
+    <div class="top-actions">
+      <button id="langBtn" class="ghost" aria-label="Switch language">SW</button>
+      <a class="ghost" href="../dashboard/index.html" data-i18n="dashboard">Dashboard</a>
+    </div>
+  </header>
+
+  <main>
+    <!-- STEP 1: Child details -->
+    <section id="step1" class="card">
+      <h1 data-i18n="title">Screen a child</h1>
+      <p class="muted" data-i18n="intro">For community health promoters. Takes about 3 minutes. Works offline. This is a screening aid — not a diagnosis.</p>
+      <form id="childForm">
+        <label><span data-i18n="childId">Child ID (from eCHIS / household register)</span>
+          <input name="childId" required placeholder="e.g. HH-0231-C2" /></label>
+        <label><span data-i18n="age">Age in months</span>
+          <input name="ageMonths" type="number" min="0" max="72" step="0.5" required /></label>
+        <label><span data-i18n="sex">Sex</span>
+          <select name="sex"><option value="F">F</option><option value="M">M</option></select></label>
+        <label><span data-i18n="location">Community Health Unit / Ward</span>
+          <input name="location" placeholder="e.g. Kisumu – Nyalenda B" /></label>
+        <label><span data-i18n="chpId">CHP ID</span>
+          <input name="chpId" placeholder="CHP-001" /></label>
+        <label class="consent"><input type="checkbox" name="consent" required />
+          <span data-i18n="consent">Caregiver has given informed consent. Video is analysed on this phone and never uploaded.</span></label>
+        <button class="primary" type="submit" data-i18n="next">Next</button>
+      </form>
+    </section>
+
+    <!-- STEP 2: Milestones + caregiver flags -->
+    <section id="step2" class="card hidden">
+      <h2 data-i18n="milestones">Which of these can the child do now?</h2>
+      <div id="milestoneList" class="checks"></div>
+      <h3 data-i18n="flags">Caregiver concerns</h3>
+      <div class="checks">
+        <label><input type="checkbox" value="stiffness" class="flag" /> <span data-i18n="f_stiff">Stiff arms or legs that are hard to straighten</span></label>
+        <label><input type="checkbox" value="floppy" class="flag" /> <span data-i18n="f_floppy">Very floppy body</span></label>
+        <label><input type="checkbox" value="oneSide" class="flag" /> <span data-i18n="f_side">Uses only one side of the body</span></label>
+        <label><input type="checkbox" value="regression" class="flag" /> <span data-i18n="f_reg">Has lost skills they used to have</span></label>
+      </div>
+      <button class="primary" id="toVideo" data-i18n="next">Next</button>
+    </section>
+
+    <!-- STEP 3: AI motion capture -->
+    <section id="step3" class="card hidden">
+      <h2 data-i18n="record">Record 20–30 seconds of free movement</h2>
+      <p class="muted" data-i18n="recordTip">Lay or sit the child on a plain cloth in good light. Whole body in view. Encourage reaching and kicking with a toy.</p>
+      <div class="stage">
+        <video id="video" playsinline muted></video>
+        <canvas id="overlay"></canvas>
+        <div id="modelStatus" class="status">Loading AI model…</div>
+      </div>
+      <div class="row">
+        <button id="camBtn" class="secondary" data-i18n="camera">Use camera</button>
+        <label class="secondary filebtn"><span data-i18n="upload">Upload video</span><input id="fileIn" type="file" accept="video/*" hidden /></label>
+        <button id="recBtn" class="primary" disabled data-i18n="start">Start analysis</button>
+      </div>
+      <div id="live" class="live"></div>
+      <button id="skipVideo" class="link" data-i18n="skip">Skip video (milestones only)</button>
+    </section>
+
+    <!-- STEP 4: Result -->
+    <section id="step4" class="card hidden">
+      <div id="tierBadge" class="tier"></div>
+      <p id="action" class="action"></p>
+      <ul id="reasons"></ul>
+      <details><summary data-i18n="joints">Joint range-of-motion detail</summary><table id="jointTable"></table></details>
+      <div class="row">
+        <button id="saveBtn" class="primary" data-i18n="save">Save & sync</button>
+        <button id="referBtn" class="secondary" data-i18n="refer">Print referral slip</button>
+        <button id="newBtn" class="link" data-i18n="new">Screen another child</button>
+      </div>
+      <p class="disclaimer" data-i18n="disc">HatuaAI supports — never replaces — clinical judgement. All RED results must be confirmed by a physiotherapist or clinician.</p>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>HatuaAI v<span id="ver"></span> · MIT licensed · <a href="https://github.com/{your-github-org}/hatua-ai">source</a></span>
+    <span id="queue"></span>
+  </footer>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
