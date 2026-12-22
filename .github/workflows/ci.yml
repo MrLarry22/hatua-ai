@@ -1,0 +1,54 @@
+name: CI & Pages
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Syntax check all modules
+        run: |
+          node --check app/screening.js
+          node --check app/ml_features.js
+          node --check app/caregiver_plans.js
+          node --check app/store.js
+          node --check app/app.js
+          node --check dashboard/dashboard.js
+          node --check server/app.mjs
+          node --check tools/evaluate.mjs
+      - name: Run full unit & API integration test suite
+        run: npm test
+      - name: Verify database migrations
+        run: npm run db:migrate
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    needs: test
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: "${{ steps.deployment.outputs.page_url }}"
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage public static PWA & County Dashboard
+        run: |
+          mkdir -p _site
+          touch _site/.nojekyll
+          cp index.html CNAME LICENSE README.md _site/
+          cp -r app dashboard docs _site/
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: "_site"
+      - id: deployment
+        uses: actions/deploy-pages@v4

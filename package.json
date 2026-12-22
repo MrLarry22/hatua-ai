@@ -1,12 +1,18 @@
 {
   "name": "hatua-ai",
-  "version": "0.3.0",
-  "description": "Open-source, offline-first AI for early detection of motor delay and contracture risk in children, built for community health promoters.",
+  "version": "0.4.0",
+  "description": "Open-source, offline-first AI for early detection of motor delay, cerebral palsy risk, and contractures in children aged 0-5, built for community health promoters.",
   "license": "MIT",
   "type": "module",
+  "engines": {
+    "node": ">=22.5.0"
+  },
   "scripts": {
-    "test": "node --test tests/screening.test.mjs",
-    "start": "npx --yes serve -l 8080 ."
+    "test": "node --test tests/*.test.mjs",
+    "start": "node server/index.mjs",
+    "start:static": "npx --yes serve -l 8080 .",
+    "db:migrate": "node server/migrate.mjs",
+    "evaluate": "node tools/evaluate.mjs"
   },
   "repository": {
     "type": "git",
@@ -19,8 +25,9 @@
     "pose-estimation",
     "mediapipe",
     "fhir",
+    "dhis2",
     "offline-first",
     "kenya",
-    "disability"
+    "disability-inclusion"
   ]
 }

@@ -4,91 +4,239 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>HatuaAI — Early Motor Screening for Children</title>
-  <meta name="theme-color" content="#0b6e4f" />
+  <meta name="description" content="Open-source, offline-first AI screening aid helping Community Health Promoters detect early motor delay and contracture risk in children aged 0–5." />
+  <meta name="theme-color" content="#0b3d2e" />
+  <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
+  <a class="skip-link" href="#main">Skip to screening workflow</a>
+
   <header class="top">
-    <div class="brand"><span class="logo">◆</span> Hatua<b>AI</b></div>
+    <a class="brand" href="index.html" aria-label="HatuaAI Home">
+      <span class="logo" aria-hidden="true">◆</span>
+      <span>Hatua<b>AI</b></span>
+    </a>
     <div class="top-actions">
-      <button id="langBtn" class="ghost" aria-label="Switch language">SW</button>
+      <button id="langBtn" class="ghost" type="button" aria-label="Switch language between English and Kiswahili">SW</button>
       <a class="ghost" href="../dashboard/index.html" data-i18n="dashboard">Dashboard</a>
     </div>
   </header>
 
-  <main>
-    <!-- STEP 1: Child details -->
-    <section id="step1" class="card">
-      <h1 data-i18n="title">Screen a child</h1>
+  <ol class="stepper" aria-label="Screening steps">
+    <li id="st1" class="active" data-i18n="step1Nav">1. Child &amp; Consent</li>
+    <li id="st2" data-i18n="step2Nav">2. Milestones</li>
+    <li id="st3" data-i18n="step3Nav">3. AI Motion</li>
+    <li id="st4" data-i18n="step4Nav">4. Result &amp; Plan</li>
+  </ol>
+
+  <main id="main">
+    <!-- STEP 1: Child details & Safeguarding Consent -->
+    <section id="step1" class="card" aria-labelledby="h-step1">
+      <h1 id="h-step1" data-i18n="title">Screen a child</h1>
       <p class="muted" data-i18n="intro">For community health promoters. Takes about 3 minutes. Works offline. This is a screening aid — not a diagnosis.</p>
-      <form id="childForm">
-        <label><span data-i18n="childId">Child ID (from eCHIS / household register)</span>
-          <input name="childId" required placeholder="e.g. HH-0231-C2" /></label>
-        <label><span data-i18n="age">Age in months</span>
-          <input name="ageMonths" type="number" min="0" max="72" step="0.5" required /></label>
-        <label><span data-i18n="sex">Sex</span>
-          <select name="sex"><option value="F">F</option><option value="M">M</option></select></label>
-        <label><span data-i18n="location">Community Health Unit / Ward</span>
-          <input name="location" placeholder="e.g. Kisumu – Nyalenda B" /></label>
-        <label><span data-i18n="chpId">CHP ID</span>
-          <input name="chpId" placeholder="CHP-001" /></label>
-        <label class="consent"><input type="checkbox" name="consent" required />
-          <span data-i18n="consent">Caregiver has given informed consent. Video is analysed on this phone and never uploaded.</span></label>
-        <button class="primary" type="submit" data-i18n="next">Next</button>
+
+      <form id="childForm" novalidate>
+        <div class="field-grid two">
+          <label>
+            <span data-i18n="childId">Child ID (from eCHIS / household register)</span>
+            <span class="hint" data-i18n="childIdHint">Pseudonymous code only — NEVER enter child's real name</span>
+            <input name="childId" required pattern="[A-Za-z0-9][A-Za-z0-9._/\-]{0,63}" placeholder="e.g. HH-0231-C2" autocomplete="off" />
+          </label>
+          <label>
+            <span data-i18n="chpId">CHP ID</span>
+            <span class="hint" data-i18n="chpIdHint">Your Community Health Promoter code</span>
+            <input name="chpId" pattern="[A-Za-z0-9][A-Za-z0-9._/\-]{0,63}" placeholder="e.g. CHP-001" />
+          </label>
+        </div>
+
+        <div class="field-grid two">
+          <label>
+            <span data-i18n="age">Age in months (0–72)</span>
+            <input name="ageMonths" type="number" min="0" max="72" step="0.5" required placeholder="e.g. 14" />
+          </label>
+          <label>
+            <span data-i18n="gestation">Gestation at birth (weeks, optional)</span>
+            <span class="hint" data-i18n="gestationHint">Adjusts milestones if born preterm (&lt;37 wks)</span>
+            <input name="gestationWeeks" type="number" min="22" max="44" step="1" placeholder="e.g. 40 (leave blank if full-term)" />
+          </label>
+        </div>
+
+        <div class="field-grid two">
+          <label>
+            <span data-i18n="sex">Sex</span>
+            <select name="sex">
+              <option value="F" data-i18n="sexF">Female (F)</option>
+              <option value="M" data-i18n="sexM">Male (M)</option>
+              <option value="U" data-i18n="sexU">Unspecified (U)</option>
+            </select>
+          </label>
+          <label>
+            <span data-i18n="location">County &amp; Community Health Unit</span>
+            <input name="location" maxlength="120" placeholder="e.g. Kisumu – Nyalenda B" />
+          </label>
+        </div>
+
+        <div class="consent-box">
+          <details>
+            <summary data-i18n="consentScriptTitle">Read-aloud caregiver consent script</summary>
+            <p class="muted" style="margin:8px 0 0" data-i18n="consentScriptBody">
+              "I would like to check how your child is growing and moving using HatuaAI on this phone. I will ask a few questions and take a 20-second video of your child playing. The video is checked on this phone only and is never saved or sent to the internet. Your child's name is not recorded. Taking part is your choice, and saying no will not affect your health care."
+            </p>
+          </details>
+          <label class="consent">
+            <input type="checkbox" name="consent" id="consentChk" required />
+            <span data-i18n="consent">Caregiver has given informed consent. Video is analysed on this phone and never uploaded.</span>
+          </label>
+        </div>
+
+        <p id="formErr" class="reasons-list hidden" role="alert"></p>
+
+        <div class="row spread">
+          <button class="primary" type="submit" data-i18n="next">Next: Milestones →</button>
+          <button class="link" type="button" id="declineBtn" data-i18n="decline">Caregiver declined (log anonymous count)</button>
+        </div>
       </form>
     </section>
 
-    <!-- STEP 2: Milestones + caregiver flags -->
-    <section id="step2" class="card hidden">
-      <h2 data-i18n="milestones">Which of these can the child do now?</h2>
+    <!-- STEP 2: WHO Milestones + Caregiver Red Flags + Risk History -->
+    <section id="step2" class="card hidden" aria-labelledby="h-step2">
+      <h2 id="h-step2" data-i18n="milestones">Which of these can the child do now?</h2>
+      <p id="ageContext" class="muted"></p>
       <div id="milestoneList" class="checks"></div>
-      <h3 data-i18n="flags">Caregiver concerns</h3>
-      <div class="checks">
-        <label><input type="checkbox" value="stiffness" class="flag" /> <span data-i18n="f_stiff">Stiff arms or legs that are hard to straighten</span></label>
-        <label><input type="checkbox" value="floppy" class="flag" /> <span data-i18n="f_floppy">Very floppy body</span></label>
-        <label><input type="checkbox" value="oneSide" class="flag" /> <span data-i18n="f_side">Uses only one side of the body</span></label>
-        <label><input type="checkbox" value="regression" class="flag" /> <span data-i18n="f_reg">Has lost skills they used to have</span></label>
+
+      <h3 data-i18n="flags">Caregiver concerns (red flags)</h3>
+      <div id="flagList" class="checks"></div>
+
+      <details>
+        <summary data-i18n="riskTitle">Birth &amp; medical risk history (optional surveillance)</summary>
+        <p class="muted" style="margin:6px 0" data-i18n="riskHint">High-risk history shortens follow-up intervals so vulnerable infants are monitored closely.</p>
+        <div id="riskList" class="checks"></div>
+      </details>
+
+      <div class="row spread">
+        <button class="secondary" type="button" id="backTo1" data-i18n="back">← Back</button>
+        <button class="primary" type="button" id="toVideo" data-i18n="nextVideo">Next: AI motion scan →</button>
       </div>
-      <button class="primary" id="toVideo" data-i18n="next">Next</button>
     </section>
 
-    <!-- STEP 3: AI motion capture -->
-    <section id="step3" class="card hidden">
-      <h2 data-i18n="record">Record 20–30 seconds of free movement</h2>
-      <p class="muted" data-i18n="recordTip">Lay or sit the child on a plain cloth in good light. Whole body in view. Encourage reaching and kicking with a toy.</p>
-      <div class="stage">
+    <!-- STEP 3: On-device AI Motion Capture & Live Simulation -->
+    <section id="step3" class="card hidden" aria-labelledby="h-step3">
+      <h2 id="h-step3" data-i18n="record">Record 20–30 seconds of free movement</h2>
+      <p class="muted" data-i18n="recordTip">Lay or sit the child on a plain cloth in good light. Whole body (head to feet) in view. Encourage reaching and kicking with a safe toy.</p>
+
+      <div class="stage" aria-label="Video and pose landmark preview">
         <video id="video" playsinline muted></video>
         <canvas id="overlay"></canvas>
-        <div id="modelStatus" class="status">Loading AI model…</div>
+        <div class="status-bar">
+          <div id="modelStatus" class="status" role="status" aria-live="polite">Loading on-device AI…</div>
+          <div id="guidancePill" class="guidance-pill hidden" role="status" aria-live="polite"></div>
+        </div>
       </div>
+
+      <div id="live" class="live" aria-live="polite"></div>
+
       <div class="row">
-        <button id="camBtn" class="secondary" data-i18n="camera">Use camera</button>
-        <label class="secondary filebtn"><span data-i18n="upload">Upload video</span><input id="fileIn" type="file" accept="video/*" hidden /></label>
-        <button id="recBtn" class="primary" disabled data-i18n="start">Start analysis</button>
+        <button id="camBtn" class="secondary" type="button" data-i18n="camera">Use camera</button>
+        <label class="secondary filebtn">
+          <span data-i18n="upload">Upload video</span>
+          <input id="fileIn" type="file" accept="video/*" hidden />
+        </label>
+        <button id="recBtn" class="primary" type="button" disabled data-i18n="start">Start AI analysis</button>
       </div>
-      <div id="live" class="live"></div>
-      <button id="skipVideo" class="link" data-i18n="skip">Skip video (milestones only)</button>
+
+      <!-- Interactive on-device simulation for reviewers, CHP training & offline demos -->
+      <div class="demo-box">
+        <label for="simProfile" style="margin:0 0 8px">
+          <span data-i18n="simLabel">Reviewer / Training Simulator (runs 33-point pose kinematics without a camera):</span>
+        </label>
+        <div class="row" style="margin:0">
+          <select id="simProfile" style="flex:1;min-width:210px;margin:0">
+            <option value="typical">Typical symmetric play &amp; kicking (GREEN)</option>
+            <option value="rightKneeContracture">Right-knee flexion contracture &lt;115° (AMBER/RED)</option>
+            <option value="leftHemiparesis">Marked left-sided asymmetry / hemiparesis (RED)</option>
+            <option value="lowQuality">Poor camera framing → INCONCLUSIVE safety gate</option>
+          </select>
+          <button id="simBtn" class="secondary" type="button" data-i18n="runSim">Run simulation</button>
+        </div>
+      </div>
+
+      <div class="row spread" style="margin-top:16px">
+        <button class="secondary" type="button" id="backTo2" data-i18n="back">← Back</button>
+        <button id="skipVideo" class="link" type="button" data-i18n="skip">Skip video (milestones &amp; flags only)</button>
+      </div>
     </section>
 
-    <!-- STEP 4: Result -->
-    <section id="step4" class="card hidden">
-      <div id="tierBadge" class="tier"></div>
+    <!-- STEP 4: Explainable Triage, Caregiver Home Plan, FHIR & Referral -->
+    <section id="step4" class="card hidden" aria-labelledby="h-step4">
+      <h2 id="h-step4" class="hidden">Screening result</h2>
+      <div id="tierBadge" class="tier" role="status" aria-live="assertive"></div>
       <p id="action" class="action"></p>
-      <ul id="reasons"></ul>
-      <details><summary data-i18n="joints">Joint range-of-motion detail</summary><table id="jointTable"></table></details>
-      <div class="row">
-        <button id="saveBtn" class="primary" data-i18n="save">Save & sync</button>
-        <button id="referBtn" class="secondary" data-i18n="refer">Print referral slip</button>
-        <button id="newBtn" class="link" data-i18n="new">Screen another child</button>
+      <p id="rescreenNote" class="muted"></p>
+
+      <h3 data-i18n="reasonsHeading">Clinical &amp; movement findings</h3>
+      <ul id="reasons" class="reasons-list"></ul>
+
+      <div id="caregiverPlanBox" class="plan-card"></div>
+
+      <details>
+        <summary data-i18n="joints">Joint range-of-motion &amp; kinematic detail</summary>
+        <div class="table-scroll">
+          <table id="jointTable"></table>
+        </div>
+        <div id="kinematicMeta" class="muted" style="margin-top:8px;font-size:.86rem"></div>
+      </details>
+
+      <details class="no-print">
+        <summary data-i18n="fhirPreviewTitle">HL7 FHIR R4 interoperability payload (Observation + ServiceRequest)</summary>
+        <pre id="fhirPre" style="max-height:220px;overflow:auto;font-size:.78rem;background:#101d17;color:#d6f5e3;padding:12px;border-radius:10px"></pre>
+        <button id="dlFhirBtn" type="button" class="secondary" style="margin-top:6px" data-i18n="dlFhir">Download FHIR Bundle (.json)</button>
+      </details>
+
+      <div class="row no-print">
+        <button id="saveBtn" class="primary" type="button" data-i18n="save">Save &amp; sync record</button>
+        <button id="referBtn" class="secondary" type="button" data-i18n="refer">Print referral &amp; home plan</button>
+        <button id="newBtn" class="link" type="button" data-i18n="new">Screen another child</button>
       </div>
-      <p class="disclaimer" data-i18n="disc">HatuaAI supports — never replaces — clinical judgement. All RED results must be confirmed by a physiotherapist or clinician.</p>
+
+      <p class="disclaimer" data-i18n="disc">HatuaAI supports — never replaces — clinical judgement. All RED results must be assessed by a registered physiotherapist or clinician.</p>
     </section>
   </main>
 
+  <div class="sync-drawer no-print">
+    <details id="syncSettings">
+      <summary data-i18n="syncConfigTitle">Server &amp; FHIR sync settings (eCHIS / County API)</summary>
+      <div class="card" style="margin-top:8px;padding:16px">
+        <div class="field-grid two">
+          <label>
+            <span>API / FHIR Base URL</span>
+            <input id="syncUrlIn" type="url" placeholder="http://localhost:8787" />
+          </label>
+          <label>
+            <span>Sync Protocol</span>
+            <select id="syncModeIn">
+              <option value="hatua">HatuaAI County API (/api/v1/screenings)</option>
+              <option value="fhir">HL7 FHIR R4 Server (/Observation/:id)</option>
+            </select>
+          </label>
+        </div>
+        <label>
+          <span>Bearer Token (optional, for role-authenticated sync)</span>
+          <input id="syncTokenIn" type="password" placeholder="chp-demo-token" autocomplete="off" />
+        </label>
+        <div class="row">
+          <button id="saveSyncCfgBtn" type="button" class="secondary">Save sync settings</button>
+          <button id="syncNowBtn" type="button" class="secondary">Sync pending records now</button>
+          <span id="syncMsg" class="muted" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+    </details>
+  </div>
+
   <footer class="foot">
-    <span>HatuaAI v<span id="ver"></span> · MIT licensed · <a href="https://github.com/{your-github-org}/hatua-ai">source</a></span>
-    <span id="queue"></span>
+    <span>HatuaAI v<span id="ver"></span> · MIT Digital Public Good · <a href="https://github.com/MrLarry22/hatua-ai" target="_blank" rel="noopener">GitHub</a></span>
+    <span id="queue" role="status" aria-live="polite"></span>
   </footer>
 
   <script type="module" src="app.js"></script>

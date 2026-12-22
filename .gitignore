@@ -1,5 +1,14 @@
 node_modules/
+.DS_Store
+*.log
+.env
+.env.*
+!.env.example
+data/
+*.sqlite
+*.sqlite-*
+_site/
 *.mp4
 *.mov
-data/private/
-.env
+*.webm
+

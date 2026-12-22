@@ -1,0 +1,20 @@
+# HatuaAI Local & County Server Stack (App + FHIR API + Persistent Volume)
+# SPDX-License-Identifier: MIT
+services:
+  hatua-api:
+    build: .
+    ports:
+      - "8787:8787"
+    environment:
+      PORT: "8787"
+      SQLITE_PATH: "/srv/hatua-ai/data/hatua.sqlite"
+      REQUIRE_AUTH: "${REQUIRE_AUTH:-false}"
+      SEED_DEMO_USERS: "${SEED_DEMO_USERS:-true}"
+      AUTH_SECRET: "${AUTH_SECRET:-change-me-in-production}"
+      CORS_ORIGIN: "${CORS_ORIGIN:-*}"
+    volumes:
+      - hatua_data:/srv/hatua-ai/data
+    restart: unless-stopped
+
+volumes:
+  hatua_data:
