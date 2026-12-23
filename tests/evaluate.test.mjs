@@ -10,6 +10,17 @@ import {
   evaluateSus,
   evaluateTiming,
 } from "../tools/evaluate.mjs";
+import { runComputationalBenchmarks } from "../tools/run_bench.mjs";
+
+test("runComputationalBenchmarks reproducibly verifies 144 angle pairs and 120 triage scenarios", () => {
+  const { accuracyReport, diagnosticReport } = runComputationalBenchmarks({ writeFiles: false });
+  assert.equal(accuracyReport.n, 144);
+  assert.ok(accuracyReport.maeDeg <= 2.0, `expected MAE <= 2.0 deg, got ${accuracyReport.maeDeg}`);
+  assert.equal(accuracyReport.meetsTargetLeq8Deg, true);
+  assert.equal(diagnosticReport.totalEnrolled, 120);
+  assert.equal(diagnosticReport.excludingInconclusive.sensitivity.proportion, 1);
+  assert.ok(diagnosticReport.excludingInconclusive.specificity.proportion >= 0.85);
+});
 
 test("evaluateAccuracy computes MAE, bias, and Bland-Altman 95% limits", () => {
   const csv = `participant_code,joint,goniometer_deg,ai_deg,fps

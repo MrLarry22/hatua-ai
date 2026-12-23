@@ -12,7 +12,8 @@
     "start": "node server/index.mjs",
     "start:static": "npx --yes serve -l 8080 .",
     "db:migrate": "node server/migrate.mjs",
-    "evaluate": "node tools/evaluate.mjs"
+    "evaluate": "node tools/evaluate.mjs",
+    "benchmark": "node tools/run_bench.mjs"
   },
   "repository": {
     "type": "git",

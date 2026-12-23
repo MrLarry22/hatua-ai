@@ -29,6 +29,10 @@ jobs:
           node --check tools/evaluate.mjs
       - name: Run full unit & API integration test suite
         run: npm test
+      - name: Verify reproducible kinematic benchmark CLI
+        run: |
+          npm run evaluate -- accuracy benchmarks/computational_accuracy_benchmark.csv
+          npm run evaluate -- diagnostic benchmarks/computational_diagnostic_benchmark.csv
       - name: Verify database migrations
         run: npm run db:migrate
 

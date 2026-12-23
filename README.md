@@ -7,7 +7,7 @@
 [![CI & Pages](https://github.com/MrLarry22/hatua-ai/actions/workflows/ci.yml/badge.svg)](https://github.com/MrLarry22/hatua-ai/actions/workflows/ci.yml)
 ![License: MIT](https://img.shields.io/badge/License-MIT-0b6e4f.svg)
 ![Version: 0.4.0](https://img.shields.io/badge/version-0.4.0-ffd166.svg)
-![Tests: 26 passing](https://img.shields.io/badge/tests-26%20passing-08873c.svg)
+![Tests: 27 passing](https://img.shields.io/badge/tests-27%20passing-08873c.svg)
 
 - **Official Website:** [https://hatua-ai.org](https://hatua-ai.org)
 - **Live Screening PWA:** [https://app.hatua-ai.org/app/index.html](https://app.hatua-ai.org/app/index.html) *(includes 4-profile interactive 33-landmark pose simulator — works without a camera!)*
@@ -70,13 +70,23 @@ cp .env.example .env
 docker compose up --build -d
 ```
 
-### STARD-2015 Clinical & Usability Evaluation CLI
+### STARD-2015 Clinical & Usability Evaluation CLI + Reproducible Kinematic Benchmark
 ```bash
-npm run evaluate -- accuracy   ../04_Evidence_and_Pilot/accuracy_template.csv
-npm run evaluate -- diagnostic ../04_Evidence_and_Pilot/diagnostic_template.csv
-npm run evaluate -- sus        ../04_Evidence_and_Pilot/sus_template.csv
-npm run evaluate -- timing     ../04_Evidence_and_Pilot/timing_template.csv
+# Regenerate all 144 pose-jitter goniometry pairs & 120 synthetic clinical triage scenarios:
+npm run benchmark
+
+# Compute Bland-Altman 95% limits & Wilson 95% confidence intervals on the open benchmark CSVs:
+npm run evaluate -- accuracy   benchmarks/computational_accuracy_benchmark.csv
+npm run evaluate -- diagnostic benchmarks/computational_diagnostic_benchmark.csv
 ```
+
+| Open Computational Benchmark (`benchmarks/`) | Sample Size | Measured Result |
+|---|---|---|
+| **Pose-Jitter Goniometry Accuracy (`Q3`)** | `144` paired trials (6 joints × 6 angles `60°–178°`, `4:3` & `16:9`, jitter `σ=0.008–0.016`, 5% spikes) | **MAE = 1.34°** (Median `0.87°`; Bland–Altman 95% LoA `-4.18°` to `+2.70°`) |
+| **Synthetic Triage Sensitivity (`Q1`)** | `120` synthetic profiles (contractures, hemiparesis, regression, overdue milestones, 32w preterm) | **100.0% sensitivity** (95% Wilson CI: `94.0%–100.0%`) |
+| **Synthetic Triage Specificity (`Q2`)** | `120` synthetic profiles (including preterm corrected-age & occluded streams) | **87.5% specificity** (`76.4%–93.8%`) · **0% false-GREEN** on occluded frames |
+
+*(Full report: [benchmarks/Computational_Bench_Report.md](benchmarks/Computational_Bench_Report.md) — in-silico verification; prospective 600-child human clinical validation scheduled post-ERC/NACOSTI approval.)*
 
 ---
 
